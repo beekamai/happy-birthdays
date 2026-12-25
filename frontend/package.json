@@ -9,23 +9,23 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/comfortaa": "^5.2.8",
-    "@fontsource/nunito": "^5.2.7",
-    "@tailwindcss/vite": "^4.3.1",
-    "animejs": "^4.4.1",
+    "@fontsource/comfortaa": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "animejs": "^4.5.0",
     "canvas-confetti": "^1.9.4",
-    "lottie-react": "^2.4.1",
-    "motion": "^12.40.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "tailwindcss": "^4.3.1"
+    "lottie-react": "^2.4.2",
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^6.0.3",
-    "vite": "^8.0.16"
+    "vite": "^8.4.6"
   }
 }
