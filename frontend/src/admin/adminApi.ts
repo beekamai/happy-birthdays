@@ -16,7 +16,8 @@ export interface AuthUser {
 
 export interface AuthConfig {
   botUsername: string;
-  botId: string;
+  /** The bot answers /start with a sign-in button. */
+  botLogin: boolean;
   enabled: boolean;
 }
 
@@ -166,13 +167,15 @@ export async function fetchMe(): Promise<AuthUser | null> {
 }
 
 /**
- * Exchange a Telegram widget user object for a session cookie.
+ * Exchange a Telegram login payload for a session cookie. Payloads lifted from the URL
+ * are sent with `fromLink`, which makes the backend accept only fresh ones.
  * @throws {ApiError} on a non-2xx response.
  */
 export async function loginWithTelegram(
   data: TelegramAuthData,
+  fromLink = false,
 ): Promise<AuthUser> {
-  const res = await fetch("/api/auth/telegram", {
+  const res = await fetch(`/api/auth/telegram${fromLink ? "?via=link" : ""}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),

@@ -8,6 +8,7 @@ import PurchaseRepository from "./repositories/PurchaseRepository";
 import CasinoRepository from "./repositories/CasinoRepository";
 import FriendRepository from "./repositories/FriendRepository";
 import PageRenderService from "./services/pageRenderService";
+import { startTelegramBot } from "./services/telegramBot";
 import Logger from "./utils/Logger";
 import app from "./app";
 
@@ -52,4 +53,5 @@ app.listen({ port: PORT, hostname: HOSTNAME }, () => {
         baseUrl: BASE_URL,
         htmlAvailable: PageRenderService.isHtmlAvailable(),
     });
+    void startTelegramBot();
 });

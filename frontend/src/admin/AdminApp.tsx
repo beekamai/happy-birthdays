@@ -12,10 +12,16 @@ import { Particles } from "../components/decor/Particles.tsx";
 import { Steam } from "../components/decor/Steam.tsx";
 import { StickerCard } from "../components/decor/StickerCard.tsx";
 
-import { fetchMyPages, type MyPage } from "./adminApi.ts";
+import {
+  fetchMyPages,
+  loginWithTelegram,
+  type MyPage,
+  type TelegramAuthData,
+} from "./adminApi.ts";
 import { useAuth } from "./useAuth.ts";
-import { Spinner } from "./adminUi.tsx";
+import { PillButton, Spinner } from "./adminUi.tsx";
 import { TelegramLoginButton } from "./TelegramLoginButton.tsx";
+import { takeUrlLogin } from "./telegramUrlLogin.ts";
 import { OwnerDashboard } from "./OwnerDashboard.tsx";
 import { FriendEditor } from "./FriendEditor.tsx";
 
@@ -31,6 +37,18 @@ export default function AdminApp() {
   useEffect(() => {
     initLang("ru");
   }, []);
+
+  /* A login link must not silently replace a live session (anyone can send one), so a
+     different account is offered instead. Taken here, it cannot fire later on logout. */
+  const [offered, setOffered] = useState<TelegramAuthData | null>(null);
+  useEffect(() => {
+    if (!user) {
+      setOffered(null);
+      return;
+    }
+    const link = takeUrlLogin();
+    if (link?.username && link.username.toLowerCase() !== user.username) setOffered(link);
+  }, [user]);
 
   /* One fixed control cluster (top-right) for every screen — switchers plus the
      account anchor, whose logout flips this app's session state in place. */
@@ -65,6 +83,13 @@ export default function AdminApp() {
     <div className="min-h-[100dvh] bg-[var(--color-cream)]">
       {controls}
       <TopBar />
+      {offered && (
+        <AccountOffer
+          current={user.username ?? ""}
+          offered={offered}
+          onDismiss={() => setOffered(null)}
+        />
+      )}
       {user.isOwner ? <OwnerDashboard /> : <FriendArea />}
     </div>
   );
@@ -114,6 +139,43 @@ function LoginScreen({
         </div>
       </div>
     </CozyShell>
+  );
+}
+
+/* ---- Offer to switch to the account a login link was signed for ---------- */
+function AccountOffer({
+  current,
+  offered,
+  onDismiss,
+}: {
+  current: string;
+  offered: TelegramAuthData;
+  onDismiss: () => void;
+}) {
+  const { t } = useT();
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  const accept = () => {
+    setState("busy");
+    loginWithTelegram(offered, true).then(
+      () => window.location.reload(),
+      () => setState("failed"),
+    );
+  };
+  return (
+    <div
+      role="status"
+      className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-3 px-4 text-center text-sm"
+    >
+      <p className="font-bold">
+        {state === "failed" ? t("tg.loginFailed") : `${t("tg.signedInAs")} @${current}`}
+      </p>
+      <PillButton onClick={accept} disabled={state === "busy"}>
+        {`${t("tg.switchTo")} @${offered.username}`}
+      </PillButton>
+      <PillButton variant="ghost" onClick={onDismiss} disabled={state === "busy"}>
+        {t("tg.stay")}
+      </PillButton>
+    </div>
   );
 }
 

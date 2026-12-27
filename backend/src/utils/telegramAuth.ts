@@ -17,10 +17,13 @@ export interface TelegramAuthData {
 }
 
 const MAX_AGE_SECONDS = 86_400; /* 1 day */
+/** For payloads that arrived in a URL: those linger in browser history and access logs. */
+export const LINK_MAX_AGE_SECONDS = 600;
 
 export function verifyTelegramAuth(
     data: TelegramAuthData,
     botToken: string,
+    maxAgeSeconds = MAX_AGE_SECONDS,
 ): boolean {
     try {
         if (!botToken || !data?.hash) return false;
@@ -43,7 +46,7 @@ export function verifyTelegramAuth(
         const authDate = Number(data.auth_date);
         if (!Number.isFinite(authDate)) return false;
         const ageSec = Date.now() / 1000 - authDate;
-        return ageSec >= 0 && ageSec < MAX_AGE_SECONDS;
+        return ageSec >= 0 && ageSec < maxAgeSeconds;
     } catch {
         return false;
     }

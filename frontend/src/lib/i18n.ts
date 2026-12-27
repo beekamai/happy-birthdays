@@ -298,7 +298,10 @@ const ru: Record<string, string> = {
   "tg.notConfiguredEnv": "в .env",
   "tg.signingIn": "Входим…",
   "tg.switchAccount": "Войти с другого аккаунта",
-  "tg.popupBlocked": "Браузер заблокировал окно Telegram. Разреши всплывающие окна и попробуй снова",
+  "tg.switchHint": "Откроется бот. Нажми «Старт» с нужного аккаунта, и он пришлёт кнопку входа",
+  "tg.signedInAs": "Сейчас ты в аккаунте",
+  "tg.switchTo": "Перейти в",
+  "tg.stay": "Остаться",
   "tg.noUsername": "У твоего Telegram нет @username. Добавь его в настройках Telegram и войди снова",
   "tg.sessionLost": "Telegram подтвердил вход, но сессия не открылась. Обнови страницу, а если не поможет, разреши cookie для сайта",
 
@@ -743,7 +746,10 @@ const en: Record<string, string> = {
   "tg.notConfiguredEnv": "to .env",
   "tg.signingIn": "Signing in…",
   "tg.switchAccount": "Use a different account",
-  "tg.popupBlocked": "The browser blocked the Telegram window. Allow pop-ups and try again",
+  "tg.switchHint": "This opens the bot. Press Start from the account you need and it will send a sign-in button",
+  "tg.signedInAs": "You are signed in as",
+  "tg.switchTo": "Switch to",
+  "tg.stay": "Stay",
   "tg.noUsername": "Your Telegram account has no @username. Add one in Telegram settings and sign in again",
   "tg.sessionLost": "Telegram confirmed the login, but the session didn't open. Reload the page, and if that doesn't help, allow cookies for this site",
 

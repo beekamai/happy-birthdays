@@ -1,4 +1,4 @@
-import { verifyTelegramAuth, type TelegramAuthData } from "../utils/telegramAuth";
+import { LINK_MAX_AGE_SECONDS, verifyTelegramAuth, type TelegramAuthData } from "../utils/telegramAuth";
 import {
     TG_BOT_TOKEN,
     TG_BOT_USERNAME,
@@ -6,6 +6,7 @@ import {
     AUTH_TTL_DAYS,
     IS_DEV,
 } from "../config/constants";
+import { BOT_LOGIN_ENABLED } from "../services/telegramBot";
 import type { AuthUser } from "../models/Auth";
 import Logger from "../utils/Logger";
 
@@ -32,14 +33,15 @@ export async function readUser(jwt: any, cookie: any): Promise<AuthUser | null> 
 }
 
 /** POST /api/auth/telegram — verify the Login Widget payload, set a session. */
-export const telegramLogin = async ({ body, jwt, cookie, set }: any) => {
+export const telegramLogin = async ({ body, query, jwt, cookie, set }: any) => {
     try {
         if (!TG_BOT_TOKEN) {
             set.status = 503;
             return { error: "Telegram login is not configured" };
         }
         const data = body as TelegramAuthData;
-        if (!verifyTelegramAuth(data, TG_BOT_TOKEN)) {
+        const maxAge = query?.via === "link" ? LINK_MAX_AGE_SECONDS : undefined;
+        if (!verifyTelegramAuth(data, TG_BOT_TOKEN, maxAge)) {
             set.status = 401;
             return { error: "Invalid Telegram authentication" };
         }
@@ -94,10 +96,9 @@ export const logout = async ({ cookie, set }: any) => {
     return { ok: true };
 };
 
-/** GET /api/auth/config — public widget config (bot username and id, enabled flag). */
+/** GET /api/auth/config — public widget config (bot username, enabled flags). */
 export const authConfig = async () => ({
     botUsername: TG_BOT_USERNAME,
-    /* The part before ":" is the bot's public id; Telegram's own widget page prints it too. */
-    botId: /^(\d+):/.exec(TG_BOT_TOKEN)?.[1] ?? "",
     enabled: !!TG_BOT_TOKEN,
+    botLogin: BOT_LOGIN_ENABLED,
 });

@@ -130,6 +130,13 @@ Guards:
 - `authMiddleware` → 401 if not logged in (stack first).
 - `ownerMiddleware` → 403 if not the page owner (stack after `authMiddleware`).
 
+Telegram login has **two entrances with one signature check** (`verifyTelegramAuth`):
+the Login Widget and the bot's `login_url` button (`services/telegramBot.ts`, long
+polling, production only). The second exists because the widget's account sits in a
+cookie of `oauth.telegram.org` that no site can clear, so "log out and pick another
+account" is not possible from here. One poller per bot token: a second production
+instance with the same token makes both fail with 409.
+
 **Per-resource** checks (a friend editing *their own* page) live in the
 controller via `canEdit` — they depend on the target config, not just the
 session. To add a new protected endpoint: drop it into the right `.guard()`
