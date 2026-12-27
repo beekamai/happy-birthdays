@@ -297,6 +297,10 @@ const ru: Record<string, string> = {
   "tg.notConfigured": "Telegram-вход ещё не настроен — добавь",
   "tg.notConfiguredEnv": "в .env",
   "tg.signingIn": "Входим…",
+  "tg.switchAccount": "Войти с другого аккаунта",
+  "tg.popupBlocked": "Браузер заблокировал окно Telegram. Разреши всплывающие окна и попробуй снова",
+  "tg.noUsername": "У твоего Telegram нет @username. Добавь его в настройках Telegram и войди снова",
+  "tg.sessionLost": "Telegram подтвердил вход, но сессия не открылась. Обнови страницу, а если не поможет, разреши cookie для сайта",
 
   /* State badge */
   "state.open": "🎉 открыта",
@@ -738,6 +742,10 @@ const en: Record<string, string> = {
   "tg.notConfigured": "Telegram sign-in isn't set up yet — add",
   "tg.notConfiguredEnv": "to .env",
   "tg.signingIn": "Signing in…",
+  "tg.switchAccount": "Use a different account",
+  "tg.popupBlocked": "The browser blocked the Telegram window. Allow pop-ups and try again",
+  "tg.noUsername": "Your Telegram account has no @username. Add one in Telegram settings and sign in again",
+  "tg.sessionLost": "Telegram confirmed the login, but the session didn't open. Reload the page, and if that doesn't help, allow cookies for this site",
 
   /* State badge */
   "state.open": "🎉 open",

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
+  ApiError,
   loginWithTelegram,
   type AuthConfig,
   type TelegramAuthData,
@@ -20,12 +21,14 @@ import { useT } from "../lib/i18n.ts";
 
 interface TelegramLoginButtonProps {
   config: AuthConfig;
-  /** Called after a successful session exchange so the parent can refresh. */
-  onLogin: () => void;
+  /** Called after a successful session exchange; resolves to false when no session stuck. */
+  onLogin: () => Promise<boolean>;
 }
 
 /* A monotonically increasing id keeps each mount's global callback unique. */
 let callbackSeq = 0;
+
+const TG_OAUTH_ORIGIN = "https://oauth.telegram.org";
 
 export function TelegramLoginButton({
   config,
@@ -35,6 +38,75 @@ export function TelegramLoginButton({
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [widgetRound, setWidgetRound] = useState(0);
+  const stopSwitchRef = useRef<(() => void) | null>(null);
+
+  const signIn = (user: TelegramAuthData) => {
+    setBusy(true);
+    setError(null);
+    loginWithTelegram(user)
+      .then(() => onLogin())
+      .then((signedIn) => {
+        if (!signedIn) setError(t("tg.sessionLost"));
+      })
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.message === "no_username") setError(t("tg.noUsername"));
+        else setError(e instanceof Error ? e.message : t("tg.loginFailed"));
+      })
+      .finally(() => setBusy(false));
+  };
+  const signInRef = useRef(signIn);
+  signInRef.current = signIn;
+
+  useEffect(() => () => stopSwitchRef.current?.(), []);
+
+  /* The widget's account lives in a cookie of oauth.telegram.org, out of reach of this
+     site and of web.telegram.org. Its logout page drops that cookie and continues to a
+     fresh login, which reports back to the opener like Telegram's own login popup. */
+  const switchAccount = () => {
+    stopSwitchRef.current?.();
+    setError(null);
+    const query = new URLSearchParams({
+      bot_id: config.botId,
+      origin: window.location.origin,
+      request_access: "write",
+      return_to: window.location.href,
+    });
+    const popup = window.open(
+      `${TG_OAUTH_ORIGIN}/auth/logout?${query}`,
+      "telegram_oauth_switch",
+      "width=550,height=470",
+    );
+    if (!popup) {
+      setError(t("tg.popupBlocked"));
+      return;
+    }
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== popup || event.origin !== TG_OAUTH_ORIGIN) return;
+      try {
+        const data = JSON.parse(event.data) as { event?: string; result?: TelegramAuthData };
+        if (data.event === "auth_result" && data.result) signInRef.current(data.result);
+      } catch {
+        /* not a login result */
+      }
+    };
+    window.addEventListener("message", onMessage);
+
+    let closedTicks = 0;
+    const timer = window.setInterval(() => {
+      /* One extra tick lets a result posted right before the close arrive. */
+      if (!popup.closed || ++closedTicks < 2) return;
+      stop();
+      setWidgetRound((n) => n + 1);
+    }, 300);
+    const stop = () => {
+      window.clearInterval(timer);
+      window.removeEventListener("message", onMessage);
+      stopSwitchRef.current = null;
+    };
+    stopSwitchRef.current = stop;
+  };
 
   useEffect(() => {
     if (!config.enabled || !config.botUsername) return;
@@ -44,16 +116,7 @@ export function TelegramLoginButton({
     const callbackName = `__tgAdminAuth_${++callbackSeq}`;
     const win = window as unknown as Record<string, unknown>;
 
-    win[callbackName] = (user: TelegramAuthData) => {
-      setBusy(true);
-      setError(null);
-      loginWithTelegram(user)
-        .then(() => onLogin())
-        .catch((e: unknown) => {
-          setError(e instanceof Error ? e.message : t("tg.loginFailed"));
-        })
-        .finally(() => setBusy(false));
-    };
+    win[callbackName] = (user: TelegramAuthData) => signInRef.current(user);
 
     const script = document.createElement("script");
     script.src = "https://telegram.org/js/telegram-widget.js?22";
@@ -69,7 +132,7 @@ export function TelegramLoginButton({
       delete win[callbackName];
       container.innerHTML = "";
     };
-  }, [config.enabled, config.botUsername, onLogin]);
+  }, [config.enabled, config.botUsername, widgetRound]);
 
   if (!config.enabled) {
     return (
@@ -94,6 +157,15 @@ export function TelegramLoginButton({
       )}
       {error && (
         <p className="text-sm font-bold text-[var(--color-lantern)]">{error}</p>
+      )}
+      {config.botId && (
+        <button
+          type="button"
+          onClick={switchAccount}
+          className="min-h-11 px-3 text-sm font-bold text-[var(--color-text-soft)] underline underline-offset-4 transition-colors hover:text-[var(--color-text)]"
+        >
+          {t("tg.switchAccount")}
+        </button>
       )}
     </div>
   );

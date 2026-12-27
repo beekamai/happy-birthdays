@@ -17,8 +17,8 @@ interface UseAuth {
   user: AuthUser | null;
   config: AuthConfig | null;
   loading: boolean;
-  /** Re-fetch the current session (call after a successful Telegram login). */
-  refresh: () => Promise<void>;
+  /** Re-fetch the current session (call after a Telegram login); false when there is none. */
+  refresh: () => Promise<boolean>;
   /** Clear the session cookie and reset state. */
   logout: () => Promise<void>;
 }
@@ -31,6 +31,7 @@ export function useAuth(): UseAuth {
   const refresh = useCallback(async () => {
     const me = await fetchMe();
     setUser(me);
+    return me !== null;
   }, []);
 
   const logout = useCallback(async () => {

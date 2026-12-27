@@ -45,6 +45,12 @@ export const telegramLogin = async ({ body, jwt, cookie, set }: any) => {
         }
 
         const username = (data.username ?? "").toLowerCase();
+        /* Every right is matched by @username and readUser drops a session without one,
+           so refuse here instead of answering 200 to a login that never takes effect. */
+        if (!username) {
+            set.status = 403;
+            return { error: "no_username" };
+        }
         const user: AuthUser = {
             tgId: String(data.id),
             username,
@@ -88,8 +94,10 @@ export const logout = async ({ cookie, set }: any) => {
     return { ok: true };
 };
 
-/** GET /api/auth/config — public widget config (bot username, enabled flag). */
+/** GET /api/auth/config — public widget config (bot username and id, enabled flag). */
 export const authConfig = async () => ({
     botUsername: TG_BOT_USERNAME,
+    /* The part before ":" is the bot's public id; Telegram's own widget page prints it too. */
+    botId: /^(\d+):/.exec(TG_BOT_TOKEN)?.[1] ?? "",
     enabled: !!TG_BOT_TOKEN,
 });

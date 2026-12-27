@@ -86,7 +86,7 @@ function LoginScreen({
   onLogin,
   config,
 }: {
-  onLogin: () => void;
+  onLogin: () => Promise<boolean>;
   config: ReturnType<typeof useAuth>["config"];
 }) {
   const { t } = useT();

@@ -16,6 +16,7 @@ export interface AuthUser {
 
 export interface AuthConfig {
   botUsername: string;
+  botId: string;
   enabled: boolean;
 }
 
